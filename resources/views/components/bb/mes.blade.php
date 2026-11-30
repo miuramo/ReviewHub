@@ -130,7 +130,7 @@
                                             PDF ({{ $mes->bb->paper->pdf_file->pagenum }}pages)
                                         </a>
                                     @endif
-                                    @if ($mes->bb->paper->img_file_id != 0)
+                                    @if ($mes->bb->paper->img_file_id != 0 && $mes->bb->paper->img_file)
                                         <a class="underline text-blue-600 hover:bg-lime-200 p-2"
                                             href="{{ route('file.showhash', ['file' => $mes->bb->paper->img_file_id, 'hash' => substr($mes->bb->paper->img_file->key, 0, 8)]) }}"
                                             target="_blank">
