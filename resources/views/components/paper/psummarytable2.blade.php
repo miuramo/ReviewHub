@@ -58,7 +58,7 @@
                         class="p-1 text-center text-{{ $size }}
                         @if ($paper->aec?->id == auth()->user()->id) font-bold @endif
                     ">
-                        {{ $paper->aec ? $paper->aec->name : '未設定' }}
+                        {!! $paper->aec ? $paper->aec->name : '<span class="text-red-600 font-extrabold bg-pink-200 p-1">未設定</span>' !!}
                     </td>
                 @endif
                 <td class="p-1 text-center text-{{ $size }}">
