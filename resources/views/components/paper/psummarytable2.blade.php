@@ -151,7 +151,7 @@
                         ---
                     @endif
                 </td>
-                <td class="p-1 text-center text-{{ $size }}">
+                <td class="p-1 text-center text-{{ $size_s }}">
                     @if (auth()->user()->can('manage_review', $paper->id))
                         <x-element.login_as :user="$paper->paperowner"></x-element.login_as> ({{ $paper->paperowner?->affil }})
                     @else
