@@ -217,6 +217,10 @@
             PdfJob を再実行
         </x-element.linkbutton>
         <span class="px-5"></span>
+        <x-element.linkbutton href="{{ route('admin.warnings') }}" color="purple">
+            警告一覧
+        </x-element.linkbutton>
+        <span class="px-5"></span>
         <x-element.linkbutton href="{{ route('send_reminder_emails') }}" color="slate">
             リマインダメールを送信
         </x-element.linkbutton>

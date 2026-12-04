@@ -1058,4 +1058,24 @@ class Paper extends Model
         // bbmessages は変えない。
 
     }
+
+    public function warningsForReminder()
+    {
+        // 投稿日からの日数
+        $submit = $this->currentsubmit()->first();
+        if ($submit == null || $submit->submitted_at == null) return [];
+        $days = Carbon::parse($submit->submitted_at)->diffInDays(Carbon::now());
+        $days = floor($days);
+        $warnings = [];
+        // もし、担当幹事がきまってない
+        if ($this->aec_id == null) {
+            $warnings[] = '担当幹事が決まっていません (投稿から'. $days.'日経過)' ;
+        } else {
+            $tasks = $submit->tasks;
+            if (count($tasks) == 0 && $days > 7) {
+                $warnings[] = 'メタ査読者が決まっていません (投稿から'. $days.'日経過)' ;
+            }
+        }
+        return $warnings;
+    }
 }

@@ -19,6 +19,7 @@ use App\Http\Controllers\ParticipantController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RevConflictController;
 use App\Http\Controllers\ReviewController;
+use App\Http\Controllers\ReminderController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\ScoreController;
 use App\Http\Controllers\ScheduledUpdateController;
@@ -281,6 +282,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/admin_failed_jobs/{id}/mark_as_read', [FailedJobController::class, 'markAsRead'])->name('admin.failed_jobs.mark_as_read');
     Route::post('/scheduled_update/bulk_reschedule_next_year', [ScheduledUpdateController::class, 'bulkRescheduleNextYear'])->name('scheduled_update.bulk_reschedule_next_year');
     Route::resource('scheduled_update', ScheduledUpdateController::class)->except(['show']);
+
+    Route::get('/admin_warnings', [ReminderController::class, 'index'])->name('admin.warnings');
 
 
     Route::get('/admin_resetpaper', [AdminController::class, 'resetpaper'])->name('admin.resetpaper');             // Danger Zone

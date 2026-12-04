@@ -66,7 +66,7 @@ class Submit extends MetaModel
     }
     public function tasks()
     {
-        return $this->hasMany(Task::class);
+        return $this->hasMany(Task::class, "submit_id");
     }
     public function isAssigned(string $rollname): bool
     {
@@ -279,5 +279,20 @@ class Submit extends MetaModel
             }
         }
         return $revout[0] . "→" . $revout[1] . " ⇒ " . ($revout[2] ?? "？");
+    }
+
+    /**
+     * リマインダ用のチェック
+     */
+    public function warningsForReminder()
+    {
+        $warnings = [];
+        // もし submitted_at があり、receiptsent_at が null なら、受付通知が未送信
+        if ($this->submitted_at && $this->receiptsent_at === null) {
+            $warnings[] = '受付通知が未送信です';
+        } else if ($this->resubmit_until && $this->submitted_at === null && $this->resubmit_until < now()) {
+            $warnings[] = '（著者）再提出期限を過ぎています';
+        }
+        return $warnings;
     }
 }

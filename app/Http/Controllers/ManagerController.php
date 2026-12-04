@@ -27,6 +27,7 @@ use App\Models\Role;
 use App\Models\Setting;
 use App\Models\Submit;
 use App\Models\User;
+use App\Models\Reminder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -78,15 +79,16 @@ class ManagerController extends Controller
     {
         if (!auth()->user()->can('role_any', 'ec')) abort(403);
         if (!auth()->user()->id == 1) abort(403);
-        $papers = Paper::all();
-        $mts = MailTemplate::all();
-        foreach ($mts as $mt) {
-            foreach ($papers as $paper) {
-                (new ForAuthor($paper, $mt))->process_send();
-                // Mail::send(new ForAuthor($paper, $mt));
-            }
-        }
-        return redirect()->route('admin.admindb');
+        // $papers = Paper::all();
+        // $mts = MailTemplate::all();
+        // foreach ($mts as $mt) {
+        //     foreach ($papers as $paper) {
+        //         (new ForAuthor($paper, $mt))->process_send();
+        //         // Mail::send(new ForAuthor($paper, $mt));
+        //     }
+        // }
+        Reminder::allChecker();
+        return redirect()->route('role.top', ['role' => 'admin'])->with('feedback.success', 'テストメールを送信しました。');
     }
 
     public function test9w()
