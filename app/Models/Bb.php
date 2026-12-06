@@ -522,9 +522,9 @@ class Bb extends MetaModel
      */
     public static function recent_bb_accepted(): Collection
     {
-        // 最近一週間の著者掲示板の議論があるかどうかを返す
-        $one_week_ago = now()->subWeek();
-        $recent_bbids = BbMes::where('created_at', '>=', $one_week_ago)
+        // 最近4週間の著者掲示板の議論があるかどうかを返す
+        $two_week_ago = now()->subWeeks(4);
+        $recent_bbids = BbMes::where('created_at', '>=', $two_week_ago)
             ->select('bb_id')->distinct()->pluck('bb_id')->toArray();
         $accept_papers = Submit::subs_accepted_notpublished([1])->pluck("booth", "paper_id")->toArray();
 

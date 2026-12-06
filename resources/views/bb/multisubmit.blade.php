@@ -25,7 +25,7 @@
 
     @isset($bufary)
         @php
-            $titleary = App\Models\Paper::select('id', 'title')->pluck('title', 'id')->toArray();
+            $titleary = App\Models\Paper::select('id', 'title')->get()->sortBy('id')->pluck('title', 'id')->toArray();
         @endphp
         <div class="px-6">
             <x-element.h1>書き込み内容の事前確認</x-element.h1>
@@ -93,7 +93,7 @@
                     <td> </td>
                     <td>
                         <x-element.submitbutton value="confirm" color="lime"
-                            form="bb_mulsub">確認</x-element.submitbutton>
+                            form="bb_mulsub">確認（押しても送信はされません）</x-element.submitbutton>
                         @isset($bufary)
                             <span class="mx-4"></span>
                             <x-element.submitbutton value="submit" color="yellow" form="bb_mulsub"

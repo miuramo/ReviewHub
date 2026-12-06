@@ -26,7 +26,7 @@
 
     <div class="px-6 py-4">
         <x-element.h1>
-            最近一週間の著者掲示板一覧
+            最近4週間の著者掲示板一覧
         </x-element.h1>
         <div class="py-2 px-6">
 

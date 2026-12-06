@@ -156,10 +156,10 @@ class BbController extends Controller
     public function multisubmit(Request $req, int $type = 1)
     {
         if (!auth()->user()->can('role_any', 'admin|manager|pc|pub')) abort(403);
-        $preface = "論文編集委員会より、お知らせします。\r\n日本創造学会論文誌 第29巻が発行されました！";
+        $preface = "論文編集委員会より、お知らせします。\r\n日本創造学会論文誌 第XX巻が発行されました！";
         $subject = "論文誌が発行されました";
 
-        $accept_papers = Submit::subs_accepted_notpublished([1])->pluck("booth", "paper_id")->toArray();
+        $accept_papers = Submit::subs_accepted_notpublished([1])->sortBy('paper_id')->pluck("booth", "paper_id")->toArray();
 
         $csv = "";
         foreach ($accept_papers as $paper_id => $booth) {
