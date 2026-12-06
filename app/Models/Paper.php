@@ -1061,12 +1061,20 @@ class Paper extends Model
 
     public function warningsForReminder()
     {
+        $warnings = [];
+        if ($this->status_id < 2 || $this->status_id > 9) { // 完了している
+            return $warnings;
+        }
+        if ($this->pdf_file_id == null) { // ファイルがないなら警告対象外
+            return $warnings;
+        }
+        if ($this->canceled) return $warnings; // キャンセルされているなら警告対象外
+        
         // 投稿日からの日数
         $submit = $this->currentsubmit()->first();
         if ($submit == null || $submit->submitted_at == null) return [];
         $days = Carbon::parse($submit->submitted_at)->diffInDays(Carbon::now());
         $days = floor($days);
-        $warnings = [];
         // もし、担当幹事がきまってない
         if ($this->aec_id == null) {
             $warnings[] = '担当幹事が決まっていません (投稿から'. $days.'日経過)' ;

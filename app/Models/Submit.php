@@ -287,6 +287,14 @@ class Submit extends MetaModel
     public function warningsForReminder()
     {
         $warnings = [];
+        if ($this->previous_submit_id) return $warnings; // すでに終わっている
+        if ($this->notify_at) return $warnings; // すでに通知済み
+        if ($this->canceled) return $warnings; // キャンセル済み
+        $paper = Paper::find($this->paper_id);
+        if ($paper === null) return $warnings; // 論文が存在しない
+        if ($paper->status_id < 2 || $paper->status_id > 9) { // 完了している
+            return $warnings;
+        }
         // もし submitted_at があり、receiptsent_at が null なら、受付通知が未送信
         if ($this->submitted_at && $this->receiptsent_at === null) {
             $warnings[] = '受付通知が未送信です';
