@@ -121,7 +121,7 @@
                     @foreach ($rev->paper->past_pdf_files() as $file)
                         {{-- @foreach ($rev->paper->files as $file) --}}
                         <a class="underline text-blue-600 hover:bg-lime-200 dark:text-blue-200 dark:hover:bg-lime-500"
-                            href="{{ route('file.showhash', ['file' => $file->id, 'hash' => substr($file->key, 0, 10)]) }}"
+                            href="{{ route('file.showhash', ['file' => $file->id, 'hash' => substr($file->key, 0, 10), 'fname' => $file->downloadName()]) }}"
                             target="_blank"> {{ $file->origname }} </a>
                         <span class="mx-4"></span>
                     @endforeach

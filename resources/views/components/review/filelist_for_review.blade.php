@@ -23,7 +23,7 @@ $files = \App\Models\File::where('paper_id', $paper_id)
                     <td class="border border-slate-300 px-2 py-1">{{ $file->created_at }}</td>
                     <td class="border border-slate-300 px-2 py-1">
                         <a class="underline text-blue-600 hover:bg-lime-200"
-                            href="{{ route('file.showhash', ['file' => $file->id, 'hash' => substr($file->key, 0, 10)]) }}"
+                            href="{{ route('file.showhash', ['file' => $file->id, 'hash' => substr($file->key, 0, 10), 'fname' => $file->downloadName()]) }}"
                             target="_blank"> {{ $file->origname }} </a>
                     </td>
                     <td class="border border-slate-300 px-2 py-1">{{ $file->pagenum }}</td>

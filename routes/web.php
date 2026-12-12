@@ -76,11 +76,11 @@ Route::middleware('auth')->group(function () {
     Route::delete('/file_delall', [FileController::class, 'delall'])->name('file.delall');
     Route::get('/file_adminlock', [FileController::class, 'adminlock'])->name('file.adminlock'); //ロック状態の変更(file)
     Route::post('/file_adminlock', [FileController::class, 'adminlock'])->name('file.adminlock'); //ロック状態の変更(file)
-    Route::get('/file/{file}/altimgshow//{hash?}', [FileController::class, 'altimgshow'])->name('file.altimgshow');
-    Route::get('/file/{file}/pdfimages//{page?}/{hash?}', [FileController::class, 'pdfimages'])->name('file.pdfimages')->where('page', '([0-9]+|)');
+    Route::get('/file/{file}/altimgshow/{hash?}', [FileController::class, 'altimgshow'])->name('file.altimgshow');
+    Route::get('/file/{file}/pdfimages/{page?}/{hash?}', [FileController::class, 'pdfimages'])->name('file.pdfimages')->where('page', '([0-9]+|)');
     Route::get('/file/{file}/pdftext', [FileController::class, 'pdftext'])->name('file.pdftext')->where('file', '([0-9]+|)');
     Route::resource('file', FileController::class);
-    Route::get('/file/{file}/show/{hash?}', [FileController::class, 'show'])->name('file.showhash')->where('file', '([0-9]+|)');
+    Route::get('/file/{file}/show/{hash}/{fname?}', [FileController::class, 'show'])->name('file.showhash')->where('file', '([0-9]+|)');
     Route::post('/file_updateinfo', [FileController::class, 'updateinfo'])->name('file.updateinfo');
 
     Route::get('/paper/adminlock', [PaperController::class, 'adminlock'])->name('paper.adminlock'); //ロック状態の変更(paper) 順番が大事。

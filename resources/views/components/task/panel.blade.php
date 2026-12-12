@@ -153,7 +153,7 @@
         </x-element.paperid> --}}
         @if ($task->submit->paper->pdf_file_id != 0)
             <x-element.linkbutton
-                href="{{ route('file.showhash', ['file' => $paper->pdf_file_id, 'hash' => substr($paper->pdf_file->key, 0, 10)]) }}"
+                href="{{ route('file.showhash', ['file' => $paper->pdf_file_id, 'hash' => substr($paper->pdf_file->key, 0, 10), 'fname' => $paper->pdf_file->downloadName()]) }}"
                 color="orange" target="_blank">
                 論文PDFをひらく
             </x-element.linkbutton>
@@ -164,7 +164,7 @@
         {{-- 回答書 --}}
         @isset($answerfile)
             <x-element.linkbutton2
-                href="{{ route('file.showhash', ['file' => $answerfile->id, 'hash' => substr($answerfile->key, 0, 10)]) }}"
+                href="{{ route('file.showhash', ['file' => $answerfile->id, 'hash' => substr($answerfile->key, 0, 10), 'fname' => $answerfile->downloadName()]) }}"
                 color="orange" target="_blank">
                 回答書 をひらく
             </x-element.linkbutton2>

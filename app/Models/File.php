@@ -10,6 +10,9 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Log;
 use Normalizer;
 
+/**
+ * @property-read Filetype|null $filetype
+ */
 class File extends Model
 {
     use HasFactory;
@@ -96,6 +99,49 @@ class File extends Model
         'origname' => 'img.png',
         'pagenum' => 0,
     ];
+
+    /**
+     * ダウンロード用のファイル名
+     */
+    public function downloadName(): string
+    {
+        $filetype = $this->filetype->name;
+        $journal_abb = env('JOURNAL_ABB', '');
+        $id_03d = sprintf(env('PID_FORMAT', '%04d'), $this->paper_id);
+        $extension = $this->extension();
+        $round = $this->round ?? $this->guessReviewRound();
+        // 査読ラウンドを推測する。paper→submit
+        return $journal_abb . "-" . $id_03d .  "_r" . $round . "_" . $filetype . "." . $extension;
+    }
+
+    /**
+     * ファイルが投稿された日時から、査読ラウンドを推測する
+     */
+    public function guessReviewRound(): int
+    {
+        $paper = Paper::find($this->paper_id);
+        $submits = $paper->submits ?? [];
+        // このFile の created_at が、submitsの submitted_at に一番近いものを探す
+        $closestSubmit = null;
+        $minDiff = PHP_INT_MAX;
+        $fileCreatedAt = $this->created_at;
+        foreach ($submits as $submit) {
+            $diff = abs(strtotime($fileCreatedAt) - strtotime($submit->submitted_at));
+            if ($diff < $minDiff) {
+                $minDiff = $diff;
+                $closestSubmit = $submit;
+            }
+        }
+        if ($closestSubmit) {
+            if (!$this->submit_id) {
+                $this->submit_id = $closestSubmit->id;
+                $this->round = $closestSubmit->round;
+                $this->save();
+            }
+            return $closestSubmit->round ?? 0;
+        }
+        return 0;
+    }
 
     public function remove_the_file(): void
     {

@@ -90,7 +90,7 @@
                     {{-- @if (auth()->user()->can('manage_review', $paper->id)) --}}
                     @if ($paper->pdf_file_id != 0)
                         <a class="underline text-blue-600 hover:bg-lime-200"
-                            href="{{ route('file.showhash', ['file' => $paper->pdf_file_id, 'hash' => substr($paper->pdf_file->key, 0, 8)]) }}"
+                            href="{{ route('file.showhash', ['file' => $paper->pdf_file_id, 'hash' => substr($paper->pdf_file->key, 0, 10), 'fname' => $paper->pdf_file->downloadName()]) }}"
                             target="_blank">
                             {{ $paper->pdf_file->pagenum }}page
                         </a>

@@ -27,7 +27,7 @@
 <form action="{{ route('file.store') }}" method="post" id="imgupform" enctype="multipart/form-data" class="text-sm dark:text-gray-300">
     @csrf
     @method('post')
-    <label for="upfile">または、ファイル選択:</label>
+    <label for="upfile" class="border border-gray-500 bg-gray-200 rounded">または、ファイル選択:</label>
     <input type="file" name="upfile" id="upfile">
     {{-- <x-element.submitbutton>
         Upload

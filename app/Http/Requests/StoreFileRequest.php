@@ -46,6 +46,14 @@ class StoreFileRequest extends FormRequest
         if (Paper::getAT($uid, $pid) != 1) {
             return redirect()->route('paper.edit', ['paper' => $pid])->with('feedback.error', "投稿者以外はアップロードできません。");
         }
+        // ここで、PaperからcurrentSubmitを取得して、submit_idを設定する
+        $currentSubmit = Paper::find($pid)->currentsubmit;
+        if ($currentSubmit) {
+            $file->submit_id = $currentSubmit->id;
+        }
+        // ここで、査読ラウンドを推測して設定する
+        $file->round = $currentSubmit->round ?? 0;
+
         // fnameは暫定として、一回保存して、fileid を確定する
         $file->fname = "zantei.pdf";
         $file->save();
