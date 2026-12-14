@@ -55,7 +55,7 @@
         <span class="mx-2"></span>
         @if ($paper->pdf_file_id != 0)
             <a class="underline text-blue-600 hover:bg-lime-200"
-                href="{{ route('file.showhash', ['file' => $paper->pdf_file_id, 'hash' => substr($paper->pdf_file->key, 0, 10)]) }}"
+                href="{{ route('file.showhash', ['file' => $paper->pdf_file_id, 'hash' => substr($paper->pdf_file->key, 0, 10), 'fname' => $paper->pdf_file->downloadName()]) }}"
                 target="_blank">
                 論文PDF ({{ $paper->pdf_file->pagenum }}page)
             </a>
