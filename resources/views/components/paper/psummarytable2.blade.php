@@ -18,8 +18,9 @@
     }
 
     $show_aec_name = App\Models\Setting::isTrue('show_aec_name');
+    $name_of_managers = App\Models\Setting::getval('name_of_managers');
     if ($show_aec_name) {
-        $heads = ['担当幹事', 'id', '種別', 'status', 'title / author', '投稿日時', '投稿者', '査-状況'];
+        $heads = ['担当幹事'.($name_of_managers ? '<span class="text-xs text-gray-400">（'.$name_of_managers.'人数）</span>' : ''), 'id', '種別', 'status', 'title / author', '投稿日時', '投稿者', '査-状況'];
     }
     if (!function_exists('fiscal_year')) {
         function fiscal_year(): int
@@ -59,6 +60,7 @@
                         @if ($paper->aec?->id == auth()->user()->id) font-bold @endif
                     ">
                         {!! $paper->aec ? $paper->aec->name : '<span class="text-red-600 font-extrabold bg-pink-200 p-1">未設定</span>' !!}
+                        <span class="text-sm font-bold text-gray-400">{{  count($paper->managers) }}</span> 
                     </td>
                 @endif
                 <td class="p-1 text-center text-{{ $size }}">
