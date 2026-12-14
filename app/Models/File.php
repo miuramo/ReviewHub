@@ -105,7 +105,7 @@ class File extends Model
      */
     public function downloadName(): string
     {
-        $filetype = $this->filetype->name;
+        $filetype = ($this->filetype->name ?? '');
         $journal_abb = env('JOURNAL_ABB', '');
         $id_03d = sprintf(env('PID_FORMAT', '%04d'), $this->paper_id);
         $extension = $this->extension();
