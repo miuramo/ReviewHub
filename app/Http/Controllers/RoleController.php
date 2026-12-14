@@ -245,6 +245,10 @@ class RoleController extends Controller
         $user = trim($user);
         $affil = trim($affil);
         $email = trim($email);
+        // メールアドレスが正しい形式かどうかチェックする
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return back()->with('feedback.error', 'メールアドレスの形式が正しくありません');
+        }
         $u = User::where("email", $email)->first();
         if ($u == null) {
             if ($user == "" || $affil == "" || $email == "") {
