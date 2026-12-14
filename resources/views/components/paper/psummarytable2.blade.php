@@ -182,8 +182,20 @@
                                 @endif
                                 {!! $status_labels[$review->status] !!}
                                 @if ($review->status < 2)
-                                    <span class=" text-red-400 dark:text-red-700 font-bold text-sm">
-                                        {{ $review->task->due_date ?? '' }}
+                                    @php
+                                        $due_date = $review->task?->due_date;
+                                        $today = today();
+                                        $is_overdue = $due_date && $due_date < $today->toDateString();
+                                    @endphp
+                                    <span @class([
+                                        'font-bold text-sm',
+                                        'text-red-400 dark:text-red-700' => !$is_overdue,
+                                        'text-white bg-red-700 rounded px-1' => $is_overdue,
+                                    ])>
+                                        {{ $due_date ?? '' }}
+                                        @if ($is_overdue)
+                                            (+{{ \Carbon\Carbon::parse($due_date)->diffInDays($today) }})
+                                        @endif
                                     </span>
                                 @else
                                     {{ $review->judge() ?? '' }}

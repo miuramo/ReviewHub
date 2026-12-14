@@ -34,7 +34,7 @@
                 <span class="text-gray-400 text-sm pl-8">（{{ $item_title }}）</span>
             @endif
         @else
-            <span class="text-red-600 font-extrabold text-sm">(未入力)</span>
+            <span class="{{ $itm->is_mandatory ? 'text-red-600' : 'text-blue-600' }} font-extrabold text-sm">(未入力)</span>
         @endif
     </td>
 </tr>
