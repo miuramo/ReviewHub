@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Paper;
 use App\Models\Setting;
+use App\Models\Submit;
 use App\Models\User;
 use DOMDocument;
 use DOMXPath;
@@ -33,9 +34,10 @@ class PaperSummaryDueDateTest extends TestCase
             (object) ['id' => 10005, 'status' => 1, 'user' => $user, 'task' => null],
             (object) ['id' => 10006, 'status' => 1, 'user' => $user, 'task' => (object) ['due_date' => '2026-12-01']],
         ]);
-        $paper->setRelation('currentsubmit', (object) [
-            'round' => 1, 'booth' => null, 'submitted_at' => null, 'resubmit_until' => null, 'reviews' => $reviews,
-        ]);
+        $submit = Submit::factory()->create(['paper_id' => $paper->id]);
+        $submit->round = 1;
+        $submit->setRelation('reviews', $reviews);
+        $paper->setRelation('currentsubmit', $submit);
 
         $html = Blade::render('<x-paper.psummarytable2 :all="$papers" />', ['papers' => [$paper]]);
         $document = new DOMDocument();

@@ -143,8 +143,20 @@
                             @endif
                         @endif
                     </div>
+                    {{-- 警告・注意 --}}
+                    @php
+                        $warning_aecmeta = $paper->warningsForReminder();
+                        $warning_submits = $paper->currentsubmit->warningsForReminder();
+                        $warning_bytask = $paper->currentsubmit->warningsByTask();
+                        $warnings = array_merge($warning_aecmeta, $warning_submits, $warning_bytask);
+                    @endphp
+                    @if(count($warnings)>0)
+                        <div class="text-center text-red-600 bg-white font-bold hover:bg-yellow-200 p-1 border border-red-600 border-2 my-1">
+                            {!!  implode('<br>', $warnings) !!}
+                        </div>
+                    @endif
                 </td>
-
+                {{-- 投稿日時 --}}
                 <td class="p-1 text-center text-{{ $size }}">
                     @if ($paper->currentsubmit->submitted_at)
                         {{ $paper->currentsubmit->submitted_at }}
@@ -154,6 +166,7 @@
                         ---
                     @endif
                 </td>
+                {{-- 投稿者 --}}
                 <td class="p-1 text-center text-{{ $size_s }}">
                     @if (auth()->user()->can('manage_review', $paper->id))
                         <x-element.login_as :user="$paper->paperowner"></x-element.login_as> ({{ $paper->paperowner?->affil }})
@@ -161,6 +174,7 @@
                         (hidden)
                     @endif
                 </td>
+                {{-- 査読者と状況結果 --}}
                 <td class="p-1 text-center leading-tight text-nowrap text-{{ $size_s }}">
                     {{-- 査読者と状況結果を表示する。ただし、閲覧者が管理権限がある場合のみ --}}
                     @if (auth()->user()->can('manage_review', $paper->id))
