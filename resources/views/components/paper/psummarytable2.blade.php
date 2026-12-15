@@ -150,11 +150,13 @@
                         $warning_bytask = $paper->currentsubmit->warningsByTask();
                         $warnings = array_merge($warning_aecmeta, $warning_submits, $warning_bytask);
                     @endphp
-                    @if(count($warnings)>0)
-                        <div class="text-center text-red-600 bg-white font-bold hover:bg-yellow-200 p-1 border border-red-600 border-2 my-1">
-                            {!!  implode('<br>', $warnings) !!}
-                        </div>
-                    @endif
+                    @can('manage_review', $paper->id)
+                        @if(count($warnings)>0)
+                            <div class="text-center text-red-600 bg-white font-bold hover:bg-yellow-200 p-1 border border-red-600 border-2 my-1">
+                                {!!  implode('<br>', $warnings) !!}
+                            </div>
+                        @endif
+                    @endcan
                 </td>
                 {{-- 投稿日時 --}}
                 <td class="p-1 text-center text-{{ $size }}">
