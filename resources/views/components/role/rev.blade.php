@@ -1,7 +1,19 @@
 @php
     $name_of_managers = \App\Models\Setting::getValue('NAME_OF_MANAGERS');
 
-    $reviews = App\Models\Review::where('user_id', auth()->id())->get();
+    // 2名の通常査読者が承諾し、査読タスクを開始するまではメタ担当リンクを表示する
+    $has_meta_review_without_two_reviewers = App\Models\Review::where('user_id', auth()->id())
+        ->where('target', 1)
+        ->whereHas('submit', function ($query) {
+            $query->whereHas('reviews', function ($query) {
+                $query->where('target', 0);
+                $query->where('status', '>', 0);
+            }, '<', 2);
+            $query->whereHas('tasks', function ($query) {
+                $query->where('started', 1);
+            });
+        })
+        ->exists();
 
     $tasks = App\Models\Task::with('submit')
         ->whereHas('submit.paper')
@@ -65,6 +77,21 @@
 
                     </div>
                 @endforeach
+        </div>
+    @endif
+
+    @if ($has_meta_review_without_two_reviewers)
+        <div class="py-4">
+            <x-element.h1c color="yellow">担当していただくメタ査読がございます。査読者の選定をお願いします。
+                <span class="mx-2"></span>
+                <x-element.linkbutton href="{{ route('role.top', ['role' => 'ec']) }}" color="orange" size="lg">
+                    メタ担当
+                </x-element.linkbutton> （上部のメニューとおなじです）
+                <div class="mt-2 text-md font-bold text-blue-700 dark:text-gray-300">
+                    以下のメタ査読報告は、査読結果が揃ってから、編集していただきます。
+                </div>
+            </x-element.h1c>
+
         </div>
     @endif
 
