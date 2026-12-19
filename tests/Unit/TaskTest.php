@@ -292,4 +292,20 @@ class TaskTest extends TestCase
 
         $this->assertSame('2026-12-19', $meta_task->fresh()->due_date);
     }
+
+    public function test_description_reports_when_review_completion_has_not_been_submitted(): void
+    {
+        $review = \Mockery::mock(Review::class)->makePartial();
+        $review->target = 0;
+        $review->shouldReceive('updateReviewDownloadedAt')->andReturn('2026-12-01 10:00');
+        $review->shouldReceive('updateReviewEditStartedAt')->andReturn('2026-12-01 11:00');
+        $review->shouldReceive('updateReviewEnteredAt')->andReturn('2026-12-01 12:00');
+        $task = new Task(['completed' => false]);
+        $task->setRelation('review', $review);
+
+        $this->assertSame('まだ査読完了ボタンが押されていません。', $task->get_description());
+
+        $task->completed = true;
+        $this->assertSame('', $task->get_description());
+    }
 }

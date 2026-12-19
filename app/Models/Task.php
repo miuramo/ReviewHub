@@ -445,6 +445,8 @@ class Task extends Model
             $mes .= "査読報告の編集がまだ開始されていません。";
         } else if (!$this->review->updateReviewEnteredAt()) {
             $mes .= "査読報告の入力がまだ完了していません。";
+        } else if (!$this->completed) {
+            $mes .= "査読完了ボタンがまだ押されていません。";
         }
         return $mes;
     }
