@@ -309,11 +309,12 @@ class Task extends Model
             }
         }
         if ($this->review) {
-            $this->review->updateReviewDownloadedAt();
+            $downloadedAt = $this->review->updateReviewDownloadedAt();
             // $this->review を再読み込み
             $this->review->refresh();
+            return $downloadedAt ? $this->review->downloaded_at : null;
         }
-        return $this->review ? $this->review->downloaded_at : null;
+        return null;
     }
 
     public function updateReviewEditStartedAt(): ?string

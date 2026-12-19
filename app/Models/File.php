@@ -109,38 +109,37 @@ class File extends Model
         $journal_abb = env('JOURNAL_ABB', '');
         $id_03d = sprintf(env('PID_FORMAT', '%04d'), $this->paper_id);
         $extension = $this->extension();
-        $round = $this->round ?? $this->guessReviewRound();
-        // 査読ラウンドを推測する。paper→submit
+        $round = $this->round ?? $this->guessReviewRound() ?? 'unknown';
         return $journal_abb . "-" . $id_03d .  "_r" . $round . "_" . $filetype . "." . $extension;
     }
 
     /**
-     * ファイルが投稿された日時から、査読ラウンドを推測する
+     * 関連する投稿、またはファイル作成時点の投稿から査読ラウンドを求める。
      */
-    public function guessReviewRound(): int
+    public function guessReviewRound(): ?int
     {
-        $paper = Paper::find($this->paper_id);
-        $submits = $paper->submits ?? [];
-        // このFile の created_at が、submitsの submitted_at に一番近いものを探す
-        $closestSubmit = null;
-        $minDiff = PHP_INT_MAX;
-        $fileCreatedAt = $this->created_at;
-        foreach ($submits as $submit) {
-            $diff = abs(strtotime($fileCreatedAt) - strtotime($submit->submitted_at));
-            if ($diff < $minDiff) {
-                $minDiff = $diff;
-                $closestSubmit = $submit;
+        if ($this->submit_id) {
+            $submit = Submit::where('paper_id', $this->paper_id)->find($this->submit_id);
+        } elseif ($this->paper_id && $this->created_at) {
+            $candidates = Submit::where('paper_id', $this->paper_id)
+                ->where('created_at', '<=', $this->created_at)
+                ->orderByDesc('created_at')
+                ->limit(2)
+                ->get();
+            if ($candidates->count() > 1 && $candidates[0]->created_at->equalTo($candidates[1]->created_at)) {
+                return null;
             }
+            $submit = $candidates->first();
+        } else {
+            return null;
         }
-        if ($closestSubmit) {
-            if (!$this->submit_id) {
-                $this->submit_id = $closestSubmit->id;
-                $this->round = $closestSubmit->round;
-                $this->save();
-            }
-            return $closestSubmit->round ?? 0;
+        if (!$submit || $submit->round === null) {
+            return null;
         }
-        return 0;
+        $this->submit_id = $submit->id;
+        $this->round = $submit->round;
+        $this->save();
+        return $submit->round;
     }
 
     public function remove_the_file(): void

@@ -316,10 +316,18 @@ class RoleController extends Controller
     {
         if (!auth()->user()->can('role_any', 'ec')) abort(403);
         if ($req->has("paper_id") && $req->has("user_id") && $req->has("status")) {
-            $status = $req->input("status");
-            $paper_id = $req->input("paper_id");
-            $user_id = $req->input("user_id");
-            Review::review_assign($paper_id, $user_id, $status);
+            $data = $req->validate([
+                'paper_id' => 'required|integer',
+                'user_id' => 'required|integer|exists:users,id',
+                'status' => 'required|integer|in:0,1,2',
+            ]);
+            $status = $data['status'];
+            $paper_id = $data['paper_id'];
+            $user_id = $data['user_id'];
+            $paper = Paper::where('category_id', $cat->id)->findOrFail($paper_id);
+            $submit = $paper->currentsubmit;
+            abort_unless($submit, 422, '現在の投稿が見つかりません。');
+            abort_unless(Review::review_assign($submit->id, $user_id, $status), 409, 'すでに査読者が割り当てられています。');
             $colors = ["teal", "cyan", "red"];
             if ($status == 0) return "";
             return "<span class=\"text-2xl text-{$colors[$status]}-500\">★</span>";

@@ -276,16 +276,43 @@ class Paper extends Model
     {
         return $this->belongsTo(File::class, 'pdf_file_id');
     }
-    public function answer_file(): ?File
+
+    public function pdf_file_for_submit(Submit $submit): ?File
     {
-        $answer_file = File::where('paper_id', $this->id)
+        if ($submit->paper_id != $this->id || $submit->round === null) return null;
+
+        $pdf = $this->pdf_file;
+        if ($pdf && $pdf->paper_id == $this->id
+            && (!$pdf->submit_id || $pdf->submit_id == $submit->id)
+            && ($pdf->round ?? $pdf->guessReviewRound()) == $submit->round) {
+            return $pdf;
+        }
+
+        $files = $this->files()
+            ->where('filetype_id', 1)
+            ->where('pending', 0)
+            ->where(fn ($query) => $query->where('submit_id', $submit->id)->orWhereNull('submit_id'))
+            ->where(fn ($query) => $query->where('round', $submit->round)->orWhereNull('round'))
+            ->orderBy('created_at', 'desc')
+            ->orderBy('id', 'desc')
+            ->get();
+
+        return $files->first(fn ($file) => ($file->round ?? $file->guessReviewRound()) == $submit->round);
+    }
+
+    public function answer_file(Submit $submit): ?File
+    {
+        if ($submit->paper_id != $this->id || $submit->round === null) return null;
+
+        $files = File::where('paper_id', $this->id)
+            ->where(fn ($query) => $query->where('round', $submit->round)->orWhereNull('round'))
             ->where('filetype_id', 2) // Answer file
             ->orderBy('created_at', 'desc')
             ->where('valid', 1)
             ->where('deleted', 0)
             ->where('pending', 0)
-            ->first();
-        return $answer_file;
+            ->get();
+        return $files->first(fn ($file) => ($file->round ?? $file->guessReviewRound()) == $submit->round);
     }
     /**
      * 過去の投稿ファイル

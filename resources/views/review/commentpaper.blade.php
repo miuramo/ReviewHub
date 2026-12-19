@@ -7,6 +7,7 @@
 
         $nameofmeta = App\Models\Setting::getval('name_of_meta');
         $name_of_managers = \App\Models\Setting::getValue('NAME_OF_MANAGERS');
+        $pdf = $paper->pdf_file_for_submit($sub);
 
 
         $count = 0;
@@ -41,13 +42,15 @@
     </x-slot>
 
     <div class="py-2 px-6">
-        @if ($paper->pdf_file_id != 0 && $paper->pdf_file != null)
+        @if ($pdf)
             <a class="underline text-blue-600 hover:bg-lime-200 p-2"
-                href="{{ route('file.showhash', ['file' => $paper->pdf_file_id, 'hash' => substr($paper->pdf_file->key, 0, 8)]) }}"
+                href="{{ route('file.showhash', ['file' => $pdf->id, 'hash' => substr($pdf->key, 0, 8)]) }}"
                 target="_blank">
-                PDF ({{ $paper->pdf_file->pagenum }}pages)
+                PDF ({{ $pdf->pagenum }}pages)
             </a>
-            <span class="text-sm text-gray-500">{{ substr($paper->pdf_file->created_at, 0, 16) }}</span>
+            <span class="text-sm text-gray-500">{{ substr($pdf->created_at, 0, 16) }}</span>
+        @else
+            <span class="text-sm text-red-600">この査読ラウンドの論文PDFが見つかりません。</span>
         @endif
         @if ($paper->video_file_id != 0 && $paper->video_file != null)
             <span class="mx-2"></span>
@@ -92,8 +95,11 @@
 
     <div class="mx-6 mt-2 grid grid-cols-1 md:grid-cols-2 gap-2">
         <div class="w-full">
-            <x-file.paperheadimg :paper="$paper">
-            </x-file.paperheadimg>
+            @if ($pdf)
+                <img src="{{ route('file.altimgshow', ['file' => $pdf->id, 'hash' => substr($pdf->key, 0, 8)]) }}"
+                    title="{{ $paper->title }}" loading="lazy"
+                    class="w-full mt-2 rounded-lg dark:bg-slate-800 dark:text-slate-400 shadow">
+            @endif
         </div>
         <div class="w-full">
             @if ($paper->img_file_id != 0 && $paper->img_file != null)

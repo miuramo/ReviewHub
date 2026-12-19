@@ -6,7 +6,7 @@
 @php
     $bids = App\Models\RevConflict::arr_pu_bname();
     $rigais = App\Models\RevConflict::arr_pu_rigai();
-    $stars = App\Models\Review::arr_pu_star();
+    $stars = App\Models\Review::arr_pu_star($papers);
 @endphp
 <!-- components.role.revmap -->
 <table class="w-full divide-y divide-gray-200">

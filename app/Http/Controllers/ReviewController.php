@@ -415,6 +415,7 @@ class ReviewController extends Controller
     public function req_confirm_post(Request $req, Review $review, string $token)
     {
         if ($review->token_for_request() != $token) return abort(403, "URLが無効になっています（回答済みの可能性があります）");
+        abort_unless($review->isForCurrentSubmit(), 409, '過去ラウンドの査読依頼は受け付けられません。');
 
         // info($req->all());
         $action = $req->input("action");

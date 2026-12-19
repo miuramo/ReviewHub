@@ -2,8 +2,9 @@
 
 namespace Tests\Unit;
 
+use App\Models\File;
+use App\Models\Paper;
 use App\Models\Review;
-use App\Models\Submit;
 use App\Models\Task;
 use App\Models\User;
 use Tests\TestCase;
@@ -13,11 +14,17 @@ class SubmitTest extends TestCase
     public function test_task_warnings_load_reviewers_and_resolve_unlinked_reviews(): void
     {
         $this->travelTo(now()->setDate(2026, 12, 15)->setTime(12, 0));
-        $submit = Submit::factory()->create();
+        $paper = Paper::factory()->create();
+        $submit = $paper->submits()->first();
+        $pdf = new File();
+        $pdf->forceFill(['fname' => 'review.pdf', 'paper_id' => $paper->id, 'round' => $submit->round])->save();
+        $paper->pdf_file_id = $pdf->id;
+        $paper->save();
         $users = User::factory()->count(2)->create();
-        $reviews = $users->map(function ($user) use ($submit) {
+        $reviews = $users->map(function ($user) use ($submit, $paper) {
             $review = Review::create([
                 'submit_id' => $submit->id,
+                'paper_id' => $paper->id,
                 'user_id' => $user->id,
                 'target' => 0,
             ]);

@@ -114,10 +114,11 @@ class Review extends MetaModel
      */
     public function do_assign(): bool
     {
-        $paper = Paper::with('currentSubmit')->find($this->paper_id);
+        abort_unless($this->isForCurrentSubmit(), 409, '過去ラウンドの査読依頼は受け付けられません。');
+        $submit = $this->submit;
         $revuid = $this->user_id;
         // タスクがないか確認
-        $task = Task::where('submit_id', $paper->currentSubmit->id)
+        $task = Task::where('submit_id', $submit->id)
             ->where('subject_id', $revuid)
             ->where('workflow_id', 4)
             ->first();
@@ -128,7 +129,7 @@ class Review extends MetaModel
             }
             return false;
         }
-        $task = Task::createReviewTask($paper->currentSubmit, $revuid);
+        $task = Task::createReviewTask($submit, $revuid);
         $review_duration_days = Setting::getary("REVIEW_DURATION_DAYS");
         $review_duration_days = $review_duration_days ?? [24, 10, 5]; // デフォルトは24日
         //TODO: ここを設定で指定する。[24, 10, 5] のように、通常、メタ、最終判定の順で日数を指定する。
@@ -139,7 +140,7 @@ class Review extends MetaModel
         $conftitle = Setting::getval('CONFTITLE');
         if ($this->target == 2) {
             Bb::add_message(
-                $paper->currentSubmit,
+                $submit,
                 2,
                 "【{$conftitle}】最終判定のお願い",
                 "{$this->user->affil}  {$this->user->name}様\n\nお忙しいところすみませんが、査読結果が揃いましたので、確認および最終判定をお願いいたします。\n\n以下のURLから、確認してください。\n" . env('APP_URL') . "/role/rev/top",
@@ -148,6 +149,12 @@ class Review extends MetaModel
         } else {
         }
         return true;
+    }
+
+    public function isForCurrentSubmit(): bool
+    {
+        return $this->submit_id !== null
+            && $this->paper?->currentsubmit()->value('id') == $this->submit_id;
     }
 
     public function message_accept_by_maillink(): string
@@ -188,7 +195,7 @@ class Review extends MetaModel
     {
         // すでに、user_idがsubmit_idに割り当てられている場合は、エラーとしてfalseを返す
         $existing = Review::where('user_id', $user_id)->where('submit_id', $submit_id)->first();
-        if ($existing) {
+        if ($existing && $ismeta2 > 0) {
             return false;
         }
         $ismeta2 = intval($ismeta2);
@@ -285,11 +292,12 @@ class Review extends MetaModel
      * ネストした配列で返す
      * arr[paper_id][user_id] = star span
      */
-    public static function arr_pu_star(): array
+    public static function arr_pu_star(iterable $papers): array
     {
         $ret = [];
         $colors = ["teal", "cyan", "red"];
-        foreach (Review::all() as $a) {
+        $submitIds = collect($papers)->pluck('currentsubmit.id')->filter();
+        foreach (Review::whereIn('submit_id', $submitIds)->get() as $a) {
             $status = $a->target + 1;
             $span = "<span class=\"text-2xl text-{$colors[$status]}-500\">★</span>";
             $ret[$a->paper_id][$a->user_id] = $span;
@@ -567,17 +575,26 @@ class Review extends MetaModel
 
     public function updateReviewDownloadedAt(): ?string
     {
-        if ($this->downloaded_at) return substr($this->downloaded_at, 0, 16);
+        $pdf = $this->paper?->pdf_file;
+        $round = $this->submit?->round;
+        if (!$pdf || $round === null || ($pdf->round ?? $pdf->guessReviewRound()) != $round) return null;
+
+        if ($this->downloaded_at && (!$this->request_at || $this->downloaded_at >= $this->request_at)) {
+            return substr($this->downloaded_at, 0, 16);
+        }
         // 最初は、現在のPaper->pdf_file_id をみる。
-        $this->downloaded_at = LogAccess::date_user_access_file($this->user_id, $this->paper->pdf_file_id);
+        $this->downloaded_at = LogAccess::date_user_access_file($this->user_id, $pdf->id, $this->request_at);
         // もし、null だったら、submit(round)の投稿受理receiptsent_at から過去のファイルを遡って検索し、最初にみつかったPDFファイルのアクセス日時を取得する。
         if (!$this->downloaded_at) {
             $receiptsent_at = $this->submit->receiptsent_at ?? $this->submit->submitted_at ?? null;
             if ($receiptsent_at) {
                 // $receiptsent_at から過去に遡って、著者がアップロードしたファイルを検索し、最初のものに着目する。
-                $files = $this->paper->files()->where('created_at', '<', $receiptsent_at)->where('filetype_id', 1)->orderBy('created_at', 'desc')->get();
+                $files = $this->paper->files()->where('created_at', '<', $receiptsent_at)->where('filetype_id', 1)
+                    ->where(fn ($query) => $query->where('round', $round)->orWhereNull('round'))
+                    ->orderBy('created_at', 'desc')->get();
                 foreach ($files as $file) {
-                    $this->downloaded_at = LogAccess::date_user_access_file($this->user_id, $file->id);
+                    if (($file->round ?? $file->guessReviewRound()) != $round) continue;
+                    $this->downloaded_at = LogAccess::date_user_access_file($this->user_id, $file->id, $this->request_at);
                     if ($this->downloaded_at) break;
                 }
             }

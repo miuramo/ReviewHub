@@ -102,6 +102,11 @@ class BbMesController extends Controller
             return redirect()->route('bb.show', ['bb' => $bbid, 'key' => $key])->with('feedback.success', "ファイルを未採用＆措置済みにし、本掲示板にその旨を通知しました。");
         }
 
+        $submit = $bb->paper->currentsubmit;
+        if (!$submit || $bb->submit_id != $submit->id || $submit->round === null) {
+            return redirect()->route('bb.show', ['bb' => $bbid, 'key' => $key])
+                ->with('feedback.error', '過去ラウンドの掲示板からは採用できません。現在の掲示板で操作してください。');
+        }
 
         $file_desc = Setting::getValue('FILE_DESCRIPTIONS');
         $ft = json_decode($file_desc, true);
@@ -130,6 +135,9 @@ class BbMesController extends Controller
         $memo = "PaperID:{$bb->paper->id} の {$ft[$ftype]}ファイルを差し替えました。(new fileid={$file_id})  ";
         // 新しいファイルのPaperIDをセット
         $newfile->paper_id = $bb->paper->id;
+        $newfile->submit_id = $submit->id;
+        $newfile->round = $submit->round;
+        if ($ftype == 'pdf') $newfile->filetype_id = 1;
         $newfile->pending = 0;
         $newfile->save();
         // もし古いファイルがあれば、deleted = 1 にする

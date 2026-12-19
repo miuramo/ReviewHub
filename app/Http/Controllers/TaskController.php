@@ -33,6 +33,7 @@ class TaskController extends Controller
         $review = Review::find($req->review);
         $paper_id = $review->paper_id;
         if (!auth()->user()->can('manage_review', $paper_id)) abort(403);
+        abort_unless($review->isForCurrentSubmit(), 409, '過去ラウンドの査読依頼は受け付けられません。');
         $review->do_assign(); // メールも送信する
 
         $paper = Paper::with('currentSubmit')->find($review->paper_id);

@@ -9,7 +9,7 @@
     $paper = $sub?->paper;
 
     if ($sub && $paper && $sub->round >= 2) {
-        $answerfile = $paper->answer_file();
+        $answerfile = $paper->answer_file($sub);
         $previous_review_sub = App\Models\Submit::where('paper_id', $paper->id)
             ->where('round', $sub->round - 1)
             ->first();

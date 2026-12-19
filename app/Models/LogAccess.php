@@ -173,12 +173,13 @@ class LogAccess extends Model
     }
 
     /**
-     * ユーザ（査読者）が、file_id にアクセスしていたら、その最初の（最も古い）アクセス日付を返す
+     * ユーザ（査読者）のファイルへの最初のアクセス日付を返す。$after があればその日時以降を対象とする。
      */
-    public static function date_user_access_file(int $user_id, int $file_id): ?string
+    public static function date_user_access_file(int $user_id, int $file_id, ?string $after = null): ?string
     {
         $log = LogAccess::where('uid', $user_id)
             ->where('url', 'like', "/file/{$file_id}/show/%")
+            ->when($after, fn ($query) => $query->where('created_at', '>=', $after))
             ->orderBy('created_at', 'asc')
             ->first();
         return $log ? $log->created_at->format('Y-m-d H:i:s') : null;
