@@ -311,13 +311,58 @@ class ManagerController extends Controller
     {
         if (!auth()->user()->can('role_any', 'admin|manager')) abort(403);
 
-        // reviews について、group by user_id, target で集計し、各査読者の担当した論文数、レビュー数を取得
-        $review_stats = Review::select('user_id', 'target', DB::raw('count(*) as review_count'))
+        // 完了済みと現在担当中の査読を、ユーザ・種別ごとに集計する
+        $past_review_stats = Review::select('user_id', 'target', DB::raw('count(*) as review_count'))
+            ->where('status', 2)
             ->groupBy('user_id', 'target')
-            ->orderBy('target', 'desc')->orderBy('review_count', 'desc')
+            ->get()
+            ->groupBy('user_id')
+            ->map(fn ($stats) => $stats->pluck('review_count', 'target'));
+        $current_review_stats = Review::select('user_id', 'target', DB::raw('count(*) as review_count'))
+            ->whereIn('status', [0, 1])
+            ->groupBy('user_id', 'target')
             ->get();
-        $users = User::whereIn('id', $review_stats->pluck('user_id'))->get()->keyBy('id');
-        return view('admin.stats')->with(compact('review_stats', 'users'));
+        $current_review_stats = $current_review_stats
+            ->groupBy('user_id')
+            ->map(fn ($stats) => $stats->pluck('review_count', 'target'));
+        $aec_counts = DB::table('papers')
+            ->join('submits', 'submits.paper_id', '=', 'papers.id')
+            ->join('accepts', 'accepts.id', '=', 'submits.accept_id')
+            ->select('papers.aec_id', 'accepts.judge', DB::raw('count(*) as aec_count'))
+            ->whereNotNull('papers.aec_id')
+            ->whereNull('papers.deleted_at')
+            ->whereNotExists(function ($query) {
+                $query->select(DB::raw(1))
+                    ->from('submits as newer_submits')
+                    ->whereColumn('newer_submits.paper_id', 'submits.paper_id')
+                    ->where(function ($query) {
+                        $query->whereColumn('newer_submits.created_at', '>', 'submits.created_at')
+                            ->orWhere(function ($query) {
+                                $query->whereColumn('newer_submits.created_at', '=', 'submits.created_at')
+                                    ->whereColumn('newer_submits.id', '>', 'submits.id');
+                            });
+                    });
+            })
+            ->groupBy('papers.aec_id', 'accepts.judge')
+            ->get();
+        $current_aec_stats = $aec_counts->where('judge', 0)->pluck('aec_count', 'aec_id');
+        $past_aec_stats = $aec_counts
+            ->filter(fn ($stat) => $stat->judge != 0)
+            ->groupBy('aec_id')
+            ->map(fn ($stats) => $stats->sum('aec_count'));
+        $user_ids = $past_review_stats->keys()
+            ->merge($current_review_stats->keys())
+            ->merge($past_aec_stats->keys())
+            ->merge($current_aec_stats->keys())
+            ->unique();
+        $users = User::whereIn('id', $user_ids)->orderBy('name')->get()->keyBy('id');
+        return view('admin.stats')->with(compact(
+            'past_review_stats',
+            'current_review_stats',
+            'past_aec_stats',
+            'current_aec_stats',
+            'users'
+        ));
     }
 
     public function user_yomi_post(Request $req)
