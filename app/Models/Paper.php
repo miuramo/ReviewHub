@@ -512,8 +512,10 @@ class Paper extends Model
     /**
      * 共著者ならtrue
      */
-    public function isCoAuthorEmail(string $em): bool
+    public function isCoAuthorEmail(?string $em): bool
     {
+        if ($em === null) return false;
+
         // 以前は、地道にやっていたが、時間がかかるので
         // $ema = explode("\n", trim($em));
         // $ema = array_map("trim", $ema);

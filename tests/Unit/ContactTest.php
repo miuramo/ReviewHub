@@ -14,6 +14,22 @@ use Illuminate\Support\Facades\Log;
 
 class ContactTest extends TestCase
 {
+    public function test_missing_email_does_not_match_a_contact_but_still_checks_author_name(): void
+    {
+        $paper = Paper::findOrFail(1);
+        $paper->authorlist = "Matching Author";
+        $contact = Contact::create(['email' => null]);
+        $paper->contacts()->attach($contact);
+
+        $user = User::factory()->create(['email' => null, 'name' => 'Matching Author']);
+
+        $this->assertFalse($paper->isCoAuthorEmail($user->email));
+        $this->assertTrue($paper->isAuthorOrCoAuthor($user));
+
+        $user->name = 'Different Person';
+        $this->assertFalse($paper->isAuthorOrCoAuthor($user));
+    }
+
     /**
      * A basic test example.
      */

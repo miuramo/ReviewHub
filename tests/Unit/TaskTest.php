@@ -303,7 +303,7 @@ class TaskTest extends TestCase
         $task = new Task(['completed' => false]);
         $task->setRelation('review', $review);
 
-        $this->assertSame('まだ査読完了ボタンが押されていません。', $task->get_description());
+        $this->assertSame('査読完了ボタンがまだ押されていません。', $task->get_description());
 
         $task->completed = true;
         $this->assertSame('', $task->get_description());
