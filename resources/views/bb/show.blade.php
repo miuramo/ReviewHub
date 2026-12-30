@@ -47,7 +47,7 @@
             <x-element.paperid size=2 :paper_id="$bb->paper_id">
             </x-element.paperid>
             <span class="mx-2"></span>
-            <x-element.category :cat="$bb->category_id">
+            <x-element.category :cat="$bb->paper->category_id">
             </x-element.category>
         </h2>
         {{-- <div class="text-lg mt-4 font-bold bg-slate-200 py-2 px-4 inline-block rounded-md">{{ $bb->paper->title }}</div> --}}
