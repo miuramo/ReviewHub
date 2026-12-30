@@ -39,7 +39,7 @@ class BbNotify extends RetryMailable
 
         // $organization = env('MAIL_ORGANIZATION', '論文編集委員会'); // 環境変数から組織名を取得
         $abb = strtoupper(Setting::getValue("CONFTITLE_ABB"));
-        $this->subject = "〈" . $abb .'-'. $this->paper->id_03d() . "〉" . $this->name . "掲示板に投稿がありました 【{$this->bbmes->subject}】";
+        $this->subject = "〈" . $abb .'-'. $this->paper->id_03d() . "〉" . $this->bbmes->subject . "（".$this->name . "掲示板）";
 
         $this->content = new Content(
             markdown: 'emails.bbnotify',
